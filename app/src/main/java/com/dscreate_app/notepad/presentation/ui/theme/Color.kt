@@ -1,4 +1,4 @@
-package com.dscreate_app.notepad.ui.theme
+package com.dscreate_app.notepad.presentation.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
