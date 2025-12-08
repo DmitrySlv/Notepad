@@ -22,7 +22,6 @@ fun NotesScreen(
     modifier: Modifier = Modifier,
     viewModel: NotesViewModel = viewModel(),
 ) {
-
     val state by viewModel.state.collectAsState()
 
     LazyColumn(
@@ -34,7 +33,10 @@ fun NotesScreen(
                 modifier = modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(state.pinnedNotes) { note ->
+                items(
+                    items = state.pinnedNotes,
+                    key = { it.id }
+                ) { note ->
                     NotesCard(
                         note = note,
                         onNoteClick = {
@@ -44,7 +46,10 @@ fun NotesScreen(
                 }
             }
         }
-        items(state.otherNotes) { note ->
+        items(
+            items = state.otherNotes,
+            key = { it.id }
+        ) { note ->
             NotesCard(
                 note = note,
                 onNoteClick = {
@@ -63,7 +68,7 @@ private fun NotesCard(
     onNoteClick: (NoteEntity) -> Unit,
 ) {
     Text(
-        modifier = Modifier.clickable {
+        modifier = modifier.clickable {
             onNoteClick(note)
         },
         text = "${note.title} - ${note.content}",
