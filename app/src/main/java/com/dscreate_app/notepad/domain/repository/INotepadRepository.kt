@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface INotepadRepository {
 
-    fun addNote(noteEntity: NoteEntity)
+    fun addNote(title: String, content: String)
 
     fun deleteNote(noteId: Int)
 

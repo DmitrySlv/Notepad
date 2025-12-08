@@ -42,7 +42,12 @@ class NotesViewModel : ViewModel() {
     private val scope = CoroutineScope(Dispatchers.IO)
 
     init {
+        addSomeNotes()
+
         query
+            .onEach { input ->
+                _state.update { it.copy(query = input) }
+            }
             .flatMapLatest { query ->
                 if (query.isBlank()) {
                     getAllNotesUseCase()
@@ -63,6 +68,13 @@ class NotesViewModel : ViewModel() {
             .launchIn(scope)
     }
 
+    //TODO: функция для проверки, не забыть удалить.
+    private fun addSomeNotes() {
+        repeat(50) {
+            addNoteUseCase(title = "Title №$it", content = "Content №$it")
+        }
+    }
+
     fun processCommand(command: NotesCommand) {
         when (command) {
             is NotesCommand.DeleteNote -> {
@@ -70,12 +82,13 @@ class NotesViewModel : ViewModel() {
             }
 
             is NotesCommand.EditNote -> {
+                val note = getNoteUseCase(command.note.id)
                 val title = command.note.title
-                editNoteUseCase(command.note.copy(title = "$title edited"))
+                editNoteUseCase(note.copy(title = "$title edited"))
             }
 
             is NotesCommand.InputSearchQuery -> {
-
+                query.update { command.query.trim() }
             }
 
             is NotesCommand.SwitchPinnedStatus -> {
