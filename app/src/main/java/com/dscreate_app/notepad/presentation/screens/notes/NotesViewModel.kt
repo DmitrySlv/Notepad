@@ -71,7 +71,7 @@ class NotesViewModel : ViewModel() {
 
     //TODO: функция для проверки, не забыть удалить.
     private fun addSomeNotes() {
-        repeat(50) {
+        repeat(10000) {
             addNoteUseCase(title = "Title №$it", content = "Content №$it")
         }
     }
