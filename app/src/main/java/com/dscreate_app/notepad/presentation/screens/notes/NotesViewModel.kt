@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 class NotesViewModel : ViewModel() {
 
@@ -82,9 +83,9 @@ class NotesViewModel : ViewModel() {
             }
 
             is NotesCommand.EditNote -> {
-                val note = getNoteUseCase(command.note.id)
-                val title = command.note.title
-                editNoteUseCase(note.copy(title = "$title edited"))
+                    val note = getNoteUseCase(command.note.id)
+                    val title = note.title
+                    editNoteUseCase(note.copy(title = "$title edited"))
             }
 
             is NotesCommand.InputSearchQuery -> {
@@ -116,5 +117,5 @@ sealed interface NotesCommand {
 data class NotesScreenState(
     val query: String = "",
     val pinnedNotes: List<NoteEntity> = emptyList(),
-    val otherNotes: List<NoteEntity> = emptyList(),
+    val otherNotes: List<NoteEntity> = emptyList()
 )

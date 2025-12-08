@@ -37,13 +37,11 @@ object TestNotepadRepositoryImpl : INotepadRepository {
 
     override fun editNote(noteEntity: NoteEntity) {
         notesListFlow.update { oldList ->
-            oldList.toMutableList().apply {
                 oldList.map {
                     if (it.id == noteEntity.id) {
                         noteEntity
                     } else {
                         it
-                    }
                 }
             }
         }
@@ -51,14 +49,12 @@ object TestNotepadRepositoryImpl : INotepadRepository {
 
     override fun switchPinnedStatus(noteId: Int) {
         notesListFlow.update { oldList ->
-            oldList.toMutableList().apply {
                 oldList.map {
                     if (it.id == noteId) {
                         it.copy(isPinned = !it.isPinned)
                     } else {
                         it
                     }
-                }
             }
         }
     }
