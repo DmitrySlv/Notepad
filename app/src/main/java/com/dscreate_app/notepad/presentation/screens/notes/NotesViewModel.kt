@@ -3,6 +3,7 @@
 package com.dscreate_app.notepad.presentation.screens.notes
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.dscreate_app.notepad.data.TestNotepadRepositoryImpl
 import com.dscreate_app.notepad.domain.entity.NoteEntity
 import com.dscreate_app.notepad.domain.usecases.AddNoteUseCase
@@ -40,64 +41,65 @@ class NotesViewModel : ViewModel() {
     private val _state = MutableStateFlow(NotesScreenState())
     val state = _state.asStateFlow()
 
-    private val scope = CoroutineScope(Dispatchers.IO)
-
     init {
-        addSomeNotes()
+            addSomeNotes()
 
-        query
-            .onEach { input ->
-                _state.update { it.copy(query = input) }
-            }
-            .flatMapLatest { query ->
-                if (query.isBlank()) {
-                    getAllNotesUseCase()
-                } else {
-                    searchNotesUseCase(query)
+            query
+                .onEach { input ->
+                    _state.update { it.copy(query = input) }
                 }
-            }
-            .onEach { noteList ->
-                val pinnedNotes = noteList.filter { it.isPinned }
-                val otherNotes = noteList.filter { !it.isPinned }
-                _state.update {
-                    it.copy(
-                        pinnedNotes = pinnedNotes,
-                        otherNotes = otherNotes
-                    )
+                .flatMapLatest { query ->
+                    if (query.isBlank()) {
+                        getAllNotesUseCase()
+                    } else {
+                        searchNotesUseCase(query)
+                    }
                 }
-            }
-            .launchIn(scope)
+                .onEach { noteList ->
+                    val pinnedNotes = noteList.filter { it.isPinned }
+                    val otherNotes = noteList.filter { !it.isPinned }
+                    _state.update {
+                        it.copy(
+                            pinnedNotes = pinnedNotes,
+                            otherNotes = otherNotes
+                        )
+                    }
+                }
+                .launchIn(viewModelScope)
     }
 
     //TODO: функция для проверки, не забыть удалить.
     private fun addSomeNotes() {
-        repeat(10000) {
-            addNoteUseCase(title = "Title №$it", content = "Content №$it")
+        viewModelScope.launch {
+            repeat(10000) {
+                addNoteUseCase(title = "Title №$it", content = "Content №$it")
+            }
         }
     }
 
     fun processCommand(command: NotesCommand) {
-        when (command) {
-            is NotesCommand.DeleteNote -> {
-                deleteNoteUseCase(command.noteId)
-            }
+        viewModelScope.launch {
+            when (command) {
+                is NotesCommand.DeleteNote -> {
+                    deleteNoteUseCase(command.noteId)
+                }
 
-            is NotesCommand.EditNote -> {
+                is NotesCommand.EditNote -> {
                     val note = getNoteUseCase(command.note.id)
                     val title = note.title
                     editNoteUseCase(note.copy(title = "$title edited"))
-            }
+                }
 
-            is NotesCommand.InputSearchQuery -> {
-                query.update { command.query.trim() }
-            }
+                is NotesCommand.InputSearchQuery -> {
+                    query.update { command.query.trim() }
+                }
 
-            is NotesCommand.SwitchPinnedStatus -> {
-                switchPinnedStatusUseCase(command.noteId)
+                is NotesCommand.SwitchPinnedStatus -> {
+                    switchPinnedStatusUseCase(command.noteId)
+                }
             }
         }
     }
-
 }
 
 sealed interface NotesCommand {
@@ -117,5 +119,5 @@ sealed interface NotesCommand {
 data class NotesScreenState(
     val query: String = "",
     val pinnedNotes: List<NoteEntity> = emptyList(),
-    val otherNotes: List<NoteEntity> = emptyList()
+    val otherNotes: List<NoteEntity> = emptyList(),
 )

@@ -6,5 +6,5 @@ class SwitchPinnedStatusUseCase(
     private val notepadRepository: INotepadRepository
 ) {
 
-    operator fun invoke(noteId: Int) = notepadRepository.switchPinnedStatus(noteId)
+   suspend operator fun invoke(noteId: Int) = notepadRepository.switchPinnedStatus(noteId)
 }

@@ -7,5 +7,9 @@ class EditNoteUseCase(
     private val notepadRepository: INotepadRepository
 ) {
 
-    operator fun invoke(note: NoteEntity) = notepadRepository.editNote(note)
+  suspend operator fun invoke(note: NoteEntity) {
+        notepadRepository.editNote(
+            note.copy(updatedAt = System.currentTimeMillis())
+        )
+    }
 }

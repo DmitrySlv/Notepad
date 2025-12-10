@@ -7,5 +7,5 @@ class GetNoteUseCase(
     private val notepadRepository: INotepadRepository
 ) {
 
-    operator fun invoke(noteId: Int): NoteEntity = notepadRepository.getNote(noteId)
+   suspend operator fun invoke(noteId: Int): NoteEntity = notepadRepository.getNote(noteId)
 }

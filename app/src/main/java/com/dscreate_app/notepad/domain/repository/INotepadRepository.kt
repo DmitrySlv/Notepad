@@ -5,15 +5,15 @@ import kotlinx.coroutines.flow.Flow
 
 interface INotepadRepository {
 
-    fun addNote(title: String, content: String)
+    suspend fun addNote(title: String, content: String, isPinned: Boolean, updatedAt: Long)
 
-    fun deleteNote(noteId: Int)
+    suspend fun deleteNote(noteId: Int)
 
-    fun editNote(noteEntity: NoteEntity)
+    suspend fun editNote(noteEntity: NoteEntity)
 
-    fun switchPinnedStatus(noteId: Int)
+    suspend fun switchPinnedStatus(noteId: Int)
 
-    fun getNote(noteId: Int): NoteEntity
+    suspend fun getNote(noteId: Int): NoteEntity
 
     fun getAllNotes(): Flow<List<NoteEntity>>
 

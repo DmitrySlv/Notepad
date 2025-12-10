@@ -2,6 +2,7 @@ package com.dscreate_app.notepad.data
 
 import com.dscreate_app.notepad.domain.entity.NoteEntity
 import com.dscreate_app.notepad.domain.repository.INotepadRepository
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,20 +13,25 @@ object TestNotepadRepositoryImpl : INotepadRepository {
 
     private val notesListFlow = MutableStateFlow<List<NoteEntity>>(emptyList())
 
-    override fun addNote(title: String, content: String) {
+    override suspend fun addNote(
+        title: String,
+        content: String,
+        isPinned: Boolean,
+        updatedAt: Long,
+    ) {
         notesListFlow.update { oldList ->
             val noteEntity = NoteEntity(
                 id = oldList.size,
                 title = title,
                 content = content,
-                updatedAt = System.currentTimeMillis(),
-                isPinned = false
+                isPinned = isPinned,
+                updatedAt = updatedAt
             )
             oldList + noteEntity
         }
     }
 
-    override fun deleteNote(noteId: Int) {
+    override suspend fun deleteNote(noteId: Int) {
         notesListFlow.update { oldList ->
             oldList.toMutableList().apply {
                 removeIf {
@@ -35,7 +41,7 @@ object TestNotepadRepositoryImpl : INotepadRepository {
         }
     }
 
-    override fun editNote(noteEntity: NoteEntity) {
+    override suspend fun editNote(noteEntity: NoteEntity) {
         notesListFlow.update { oldList ->
                 oldList.map {
                     if (it.id == noteEntity.id) {
@@ -47,7 +53,7 @@ object TestNotepadRepositoryImpl : INotepadRepository {
         }
     }
 
-    override fun switchPinnedStatus(noteId: Int) {
+    override suspend fun switchPinnedStatus(noteId: Int) {
         notesListFlow.update { oldList ->
                 oldList.map {
                     if (it.id == noteId) {
@@ -59,7 +65,7 @@ object TestNotepadRepositoryImpl : INotepadRepository {
         }
     }
 
-    override fun getNote(noteId: Int): NoteEntity {
+    override suspend fun getNote(noteId: Int): NoteEntity {
         return notesListFlow.value.first { it.id == noteId }
     }
 

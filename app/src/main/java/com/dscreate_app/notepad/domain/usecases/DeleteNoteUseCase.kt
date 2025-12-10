@@ -6,5 +6,5 @@ class DeleteNoteUseCase(
     private val notepadRepository: INotepadRepository
 ) {
 
-    operator fun invoke(notId: Int) = notepadRepository.deleteNote(notId)
+    suspend operator fun invoke(notId: Int) = notepadRepository.deleteNote(notId)
 }

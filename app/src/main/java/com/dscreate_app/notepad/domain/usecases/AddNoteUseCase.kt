@@ -6,8 +6,12 @@ class AddNoteUseCase(
     private val notepadRepository: INotepadRepository,
 ) {
 
-    operator fun invoke(
-        title: String,
-        content: String,
-    ) = notepadRepository.addNote(title, content)
+    suspend operator fun invoke(title: String, content: String) {
+        notepadRepository.addNote(
+           title =  title,
+           content = content,
+            isPinned = false,
+            updatedAt = System.currentTimeMillis()
+        )
+    }
 }
