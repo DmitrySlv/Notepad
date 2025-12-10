@@ -1,10 +1,12 @@
 <resources>
     <string name="app_name">Notepad</string>
-    <string name="search">Search...</string>
+    <string name="search">Search…</string>
     <string name="search_notes">Search notes</string>
     <string name="all_notes">All Notes</string>
     <string name="pinned">Pinned</string>
     <string name="others">Others</string>
     <string name="just_now">Just Now</string>
     <string name="h_ago">%1$d h ago</string>
+    <string name="button_add_note">Button add note</string>
+    <string name="empty">Empty</string>
 </resources>
