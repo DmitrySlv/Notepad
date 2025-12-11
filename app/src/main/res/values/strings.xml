@@ -9,4 +9,9 @@
     <string name="h_ago">%1$d h ago</string>
     <string name="button_add_note">Button add note</string>
     <string name="empty">Empty</string>
+    <string name="create_note">Create note</string>
+    <string name="return_back">Return back</string>
+    <string name="title">Title</string>
+    <string name="note_something_down">Note something down</string>
+    <string name="save_note">Save note</string>
 </resources>
