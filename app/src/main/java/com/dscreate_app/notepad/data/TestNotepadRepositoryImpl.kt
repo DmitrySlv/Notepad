@@ -11,7 +11,21 @@ import kotlinx.coroutines.flow.update
 
 object TestNotepadRepositoryImpl : INotepadRepository {
 
-    private val notesListFlow = MutableStateFlow<List<NoteEntity>>(emptyList())
+    private val testNotesList = mutableListOf<NoteEntity>().apply {
+        repeat(10) {
+         add(
+             NoteEntity(
+                 id = it,
+                 title = "Note $it",
+                 content = "Content $it",
+                 isPinned = false,
+                 updatedAt = System.currentTimeMillis()
+             )
+         )
+        }
+    }
+
+    private val notesListFlow = MutableStateFlow<List<NoteEntity>>(testNotesList)
 
     override suspend fun addNote(
         title: String,
