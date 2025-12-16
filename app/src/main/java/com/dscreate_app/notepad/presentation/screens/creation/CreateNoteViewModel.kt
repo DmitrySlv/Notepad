@@ -1,17 +1,20 @@
 package com.dscreate_app.notepad.presentation.screens.creation
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.dscreate_app.notepad.data.TestNotepadRepositoryImpl
+import com.dscreate_app.notepad.data.database.NotepadRepositoryImpl
 import com.dscreate_app.notepad.domain.usecases.AddNoteUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class CreateNoteViewModel : ViewModel() {
+class CreateNoteViewModel(
+    context: Context,
+) : ViewModel() {
 
-    private val repository = TestNotepadRepositoryImpl
+    private val repository = NotepadRepositoryImpl.getInstance(context)
     private val addNoteUseCase = AddNoteUseCase(repository)
 
     private val _state = MutableStateFlow<CreateNoteState>(CreateNoteState.Creation())

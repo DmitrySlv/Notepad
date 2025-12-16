@@ -1,8 +1,7 @@
-package com.dscreate_app.notepad.data
+package com.dscreate_app.notepad.data.database
 
 import com.dscreate_app.notepad.domain.entity.NoteEntity
 import com.dscreate_app.notepad.domain.repository.INotepadRepository
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

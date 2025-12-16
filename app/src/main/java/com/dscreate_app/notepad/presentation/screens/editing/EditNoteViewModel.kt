@@ -1,8 +1,9 @@
 package com.dscreate_app.notepad.presentation.screens.editing
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.dscreate_app.notepad.data.TestNotepadRepositoryImpl
+import com.dscreate_app.notepad.data.database.NotepadRepositoryImpl
 import com.dscreate_app.notepad.domain.entity.NoteEntity
 import com.dscreate_app.notepad.domain.usecases.DeleteNoteUseCase
 import com.dscreate_app.notepad.domain.usecases.EditNoteUseCase
@@ -12,9 +13,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class EditNoteViewModel(private val noteId: Int) : ViewModel() {
+class EditNoteViewModel(
+    context: Context,
+    private val noteId: Int,
+) : ViewModel() {
 
-    private val repository = TestNotepadRepositoryImpl
+    private val repository = NotepadRepositoryImpl.getInstance(context)
 
     private val editNoteUseCase = EditNoteUseCase(repository)
     private val getNoteUseCase = GetNoteUseCase(repository)

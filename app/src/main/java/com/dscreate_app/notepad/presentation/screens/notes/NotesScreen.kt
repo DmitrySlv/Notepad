@@ -1,5 +1,6 @@
 package com.dscreate_app.notepad.presentation.screens.notes
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
@@ -50,7 +51,10 @@ import com.dscreate_app.notepad.presentation.utils.DateFormatter
 @Composable
 fun NotesScreen(
     modifier: Modifier = Modifier,
-    viewModel: NotesViewModel = viewModel(),
+    context: Context = LocalContext.current.applicationContext,
+    viewModel: NotesViewModel = viewModel {
+        NotesViewModel(context = context)
+    },
     onNoteClick: (NoteEntity) -> Unit,
     onAddNoteClick: () -> Unit,
 ) {

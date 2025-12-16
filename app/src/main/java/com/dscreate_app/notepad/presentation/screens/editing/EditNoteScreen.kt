@@ -2,6 +2,7 @@
 
 package com.dscreate_app.notepad.presentation.screens.editing
 
+import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,8 +47,12 @@ import com.dscreate_app.notepad.presentation.utils.DateFormatter
 fun EditNoteScreen(
     modifier: Modifier = Modifier,
     noteId: Int,
+    context: Context = LocalContext.current.applicationContext,
     viewModel: EditNoteViewModel = viewModel {
-        EditNoteViewModel(noteId)
+        EditNoteViewModel(
+            context = context,
+            noteId = noteId
+        )
     },
     onFinished: () -> Unit,
 ) {

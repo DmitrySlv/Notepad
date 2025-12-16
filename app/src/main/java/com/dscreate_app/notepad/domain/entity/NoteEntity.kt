@@ -5,5 +5,5 @@ data class NoteEntity(
     val title: String,
     val content: String,
     val updatedAt: Long,
-    val isPinned: Boolean
+    val isPinned: Boolean,
 )
