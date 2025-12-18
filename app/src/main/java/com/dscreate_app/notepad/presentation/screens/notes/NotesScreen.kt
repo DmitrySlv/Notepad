@@ -41,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dscreate_app.notepad.R
 import com.dscreate_app.notepad.domain.entity.NoteEntity
@@ -51,10 +52,7 @@ import com.dscreate_app.notepad.presentation.utils.DateFormatter
 @Composable
 fun NotesScreen(
     modifier: Modifier = Modifier,
-    context: Context = LocalContext.current.applicationContext,
-    viewModel: NotesViewModel = viewModel {
-        NotesViewModel(context = context)
-    },
+    viewModel: NotesViewModel = hiltViewModel(),
     onNoteClick: (NoteEntity) -> Unit,
     onAddNoteClick: () -> Unit,
 ) {

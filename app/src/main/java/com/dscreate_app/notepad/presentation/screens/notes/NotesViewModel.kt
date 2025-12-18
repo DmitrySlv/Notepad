@@ -2,14 +2,13 @@
 
 package com.dscreate_app.notepad.presentation.screens.notes
 
-import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.dscreate_app.notepad.data.database.NotepadRepositoryImpl
 import com.dscreate_app.notepad.domain.entity.NoteEntity
 import com.dscreate_app.notepad.domain.usecases.GetAllNotesUseCase
 import com.dscreate_app.notepad.domain.usecases.SearchNotesUseCase
 import com.dscreate_app.notepad.domain.usecases.SwitchPinnedStatusUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,16 +17,14 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class NotesViewModel(
-    context: Context,
+@HiltViewModel
+class NotesViewModel @Inject constructor(
+    private val getAllNotesUseCase: GetAllNotesUseCase,
+    private val searchNotesUseCase: SearchNotesUseCase,
+    private val switchPinnedStatusUseCase: SwitchPinnedStatusUseCase,
 ) : ViewModel() {
-
-    private val repository = NotepadRepositoryImpl.getInstance(context)
-
-    private val getAllNotesUseCase = GetAllNotesUseCase(repository)
-    private val searchNotesUseCase = SearchNotesUseCase(repository)
-    private val switchPinnedStatusUseCase = SwitchPinnedStatusUseCase(repository)
 
     private val query = MutableStateFlow("")
 

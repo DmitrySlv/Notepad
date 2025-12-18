@@ -1,8 +1,9 @@
 package com.dscreate_app.notepad.domain.usecases
 
 import com.dscreate_app.notepad.domain.repository.INotepadRepository
+import javax.inject.Inject
 
-class DeleteNoteUseCase(
+class DeleteNoteUseCase @Inject constructor(
     private val notepadRepository: INotepadRepository
 ) {
 

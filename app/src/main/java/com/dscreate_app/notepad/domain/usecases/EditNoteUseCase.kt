@@ -2,8 +2,9 @@ package com.dscreate_app.notepad.domain.usecases
 
 import com.dscreate_app.notepad.domain.entity.NoteEntity
 import com.dscreate_app.notepad.domain.repository.INotepadRepository
+import javax.inject.Inject
 
-class EditNoteUseCase(
+class EditNoteUseCase @Inject constructor(
     private val notepadRepository: INotepadRepository
 ) {
 
