@@ -1,8 +1,9 @@
 package com.dscreate_app.notepad.data.database
 
-import com.dscreate_app.notepad.data.mapper.toDbModel
 import com.dscreate_app.notepad.data.mapper.toEntity
 import com.dscreate_app.notepad.data.mapper.toEntityList
+import com.dscreate_app.notepad.data.mapper.toNoteDbModel
+import com.dscreate_app.notepad.domain.entity.ContentItemEntity
 import com.dscreate_app.notepad.domain.entity.NoteEntity
 import com.dscreate_app.notepad.domain.repository.INotepadRepository
 import kotlinx.coroutines.flow.Flow
@@ -15,17 +16,18 @@ class NotepadRepositoryImpl @Inject constructor(
 
     override suspend fun addNote(
         title: String,
-        content: String,
+        content: List<ContentItemEntity>,
         isPinned: Boolean,
         updatedAt: Long,
     ) {
-        val noteDbModel = NoteDbModel(
+        val noteEntity = NoteEntity(
             id = 0,
             title = title,
             content = content,
             isPinned = isPinned,
             updatedAt = updatedAt
         )
+        val noteDbModel = noteEntity.toNoteDbModel()
         notepadDao.addNote(noteDbModel)
     }
 
@@ -34,7 +36,7 @@ class NotepadRepositoryImpl @Inject constructor(
     }
 
     override suspend fun editNote(noteEntity: NoteEntity) {
-        notepadDao.addNote(noteEntity.toDbModel())
+        notepadDao.addNote(noteEntity.toNoteDbModel())
     }
 
     override suspend fun switchPinnedStatus(noteId: Int) {
