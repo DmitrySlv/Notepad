@@ -2,6 +2,7 @@ package com.dscreate_app.notepad.presentation.screens.editing
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dscreate_app.notepad.domain.entity.ContentItemEntity
 import com.dscreate_app.notepad.domain.entity.NoteEntity
 import com.dscreate_app.notepad.domain.usecases.DeleteNoteUseCase
 import com.dscreate_app.notepad.domain.usecases.EditNoteUseCase
@@ -42,7 +43,8 @@ class EditNoteViewModel @AssistedInject constructor(
             is EditNoteCommand.InputContent -> {
                 _state.update { previousState ->
                     if (previousState is EditNoteState.Editing) {
-                        val newNote = previousState.note.copy(content = command.content)
+                        val newContent = ContentItemEntity.Text(content = command.content)
+                        val newNote = previousState.note.copy(content = listOf(newContent))
                         previousState.copy(note = newNote)
                     } else {
                         previousState
@@ -125,7 +127,17 @@ sealed interface EditNoteState {
     ) : EditNoteState {
 
         val isSaveEnabled: Boolean
-            get() = note.title.isNotBlank() && note.content.isNotBlank()
+            get() {
+                return when {
+                    note.title.isBlank() -> false
+                    note.content.isEmpty() -> false
+                    else ->  {
+                        note.content.any {
+                            it !is ContentItemEntity.Text || it.content.isNotBlank()
+                        }
+                    }
+                }
+            }
     }
 
     data object Finished : EditNoteState

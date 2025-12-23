@@ -8,7 +8,7 @@ import com.dscreate_app.notepad.data.database.models.NoteDbModel
 
 @Database(
     entities = [NoteDbModel::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class NotepadDatabase : RoomDatabase() {
@@ -29,6 +29,7 @@ abstract class NotepadDatabase : RoomDatabase() {
                     klass = NotepadDatabase::class.java,
                     name = DB_NAME
                 )
+                    .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()
                     .also { instance = it }
             }

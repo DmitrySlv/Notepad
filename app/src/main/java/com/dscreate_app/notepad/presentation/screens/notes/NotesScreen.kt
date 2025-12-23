@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dscreate_app.notepad.R
+import com.dscreate_app.notepad.domain.entity.ContentItemEntity
 import com.dscreate_app.notepad.domain.entity.NoteEntity
 import com.dscreate_app.notepad.presentation.ui.theme.OtherNotesColors
 import com.dscreate_app.notepad.presentation.ui.theme.PinnedNotesColors
@@ -242,14 +243,20 @@ private fun NoteCard(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(modifier = modifier.height(24.dp))
-        Text(
-            text = note.content,
-            fontSize = 16.sp,
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurface
-        )
+
+        note.content
+            .filterIsInstance<ContentItemEntity.Text>()
+            .joinToString("\n") { it.content }
+            .let {
+                Text(
+                    text = it,
+                    fontSize = 16.sp,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
     }
 }
 
