@@ -17,4 +17,5 @@
     <string name="edit_note">"Edit note "</string>
     <string name="delete_note">Delete note</string>
     <string name="loading">Loading…</string>
+    <string name="add_photo">Add photo from gallery</string>
 </resources>

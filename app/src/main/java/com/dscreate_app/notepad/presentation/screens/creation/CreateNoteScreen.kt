@@ -2,7 +2,10 @@
 
 package com.dscreate_app.notepad.presentation.screens.creation
 
-import android.content.Context
+import android.util.Log
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.ActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,17 +27,17 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dscreate_app.notepad.R
+import com.dscreate_app.notepad.presentation.ui.theme.CustomIcons
 import com.dscreate_app.notepad.presentation.utils.DateFormatter
 
 @Composable
@@ -45,8 +48,15 @@ fun CreateNoteScreen(
 ) {
     val state = viewModel.state.collectAsState()
 
+    val imagePicker = rememberLauncherForActivityResult(
+      contract = ActivityResultContracts.GetContent()
+    ) {
+        Log.d("CreateNoteScreen", it.toString())
+    }
+
     when (val currentState = state.value) {
         is CreateNoteState.Creation -> {
+
             Scaffold(
                 modifier = modifier,
                 topBar = {
@@ -72,6 +82,18 @@ fun CreateNoteScreen(
                                     },
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = stringResource(R.string.return_back)
+                            )
+                        },
+                        actions = {
+                            Icon(
+                                modifier = modifier
+                                    .padding(end = 24.dp)
+                                    .clickable {
+                                        imagePicker.launch("image/*")
+                                    },
+                                imageVector = CustomIcons.AddPhoto,
+                                contentDescription = stringResource(R.string.add_photo),
+                                tint = MaterialTheme.colorScheme.onSurface
                             )
                         }
                     )
