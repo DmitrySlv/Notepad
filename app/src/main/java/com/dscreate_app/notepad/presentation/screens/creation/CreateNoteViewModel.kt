@@ -1,5 +1,7 @@
 package com.dscreate_app.notepad.presentation.screens.creation
 
+
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dscreate_app.notepad.domain.entity.ContentItemEntity
@@ -26,12 +28,20 @@ class CreateNoteViewModel @Inject constructor(
             is CreateNoteCommand.InputContent -> {
                 _state.update { previousState ->
                     if (previousState is CreateNoteState.Creation) {
+
+                        val newContent = previousState.content.mapIndexed { index, contentItem ->
+                            if (index == command.index && contentItem is ContentItemEntity.Text) {
+                                contentItem.copy(content = command.content)
+                            } else {
+                                contentItem
+                            }
+                        }
+
                         previousState.copy(
-                            content = command.content,
-                            isSafeEnabled = previousState.title.isNotBlank() && previousState.content.isNotBlank()
+                            content = newContent
                         )
                     } else {
-                        CreateNoteState.Creation(content = command.content)
+                        previousState
                     }
                 }
             }
@@ -40,11 +50,10 @@ class CreateNoteViewModel @Inject constructor(
                 _state.update { previousState ->
                     if (previousState is CreateNoteState.Creation) {
                         previousState.copy(
-                            title = command.title,
-                            isSafeEnabled = command.title.isNotBlank() && previousState.content.isNotBlank()
+                            title = command.title
                         )
                     } else {
-                        CreateNoteState.Creation(title = command.title)
+                        previousState
                     }
                 }
             }
@@ -54,12 +63,33 @@ class CreateNoteViewModel @Inject constructor(
                     _state.update { previousState ->
                         if (previousState is CreateNoteState.Creation) {
                             val title = previousState.title
-                            val content = ContentItemEntity.Text(content = previousState.content)
-                            addNoteUseCase(title, listOf(content))
+                            val content = previousState.content.filter {
+                                it !is ContentItemEntity.Text || it.content.isNotBlank()
+                            }
+                            addNoteUseCase(title, content)
                             CreateNoteState.Finished
                         } else {
                             previousState
                         }
+                    }
+                }
+            }
+
+           is CreateNoteCommand.AddImage -> {
+                _state.update { previousState ->
+                    if (previousState is CreateNoteState.Creation) {
+                        val newItems = previousState.content.toMutableList()
+                        val lastItem = newItems.last()
+
+                        if (lastItem is ContentItemEntity.Text && lastItem.content.isBlank()) {
+                            newItems.removeAt(newItems.lastIndex)
+                        }
+                        newItems.add(ContentItemEntity.Image(command.uri.toString()))
+                        newItems.add(ContentItemEntity.Text(""))
+
+                        previousState.copy(content = newItems)
+                    } else {
+                        previousState
                     }
                 }
             }
@@ -75,7 +105,9 @@ sealed interface CreateNoteCommand {
 
     data class InputTitle(val title: String) : CreateNoteCommand
 
-    data class InputContent(val content: String) : CreateNoteCommand
+    data class InputContent(val content: String, val index: Int) : CreateNoteCommand
+
+    data class AddImage(val uri: Uri) : CreateNoteCommand
 
     data object Save : CreateNoteCommand
 
@@ -86,9 +118,22 @@ sealed interface CreateNoteState {
 
     data class Creation(
         val title: String = "",
-        val content: String = "",
-        val isSafeEnabled: Boolean = false,
-    ) : CreateNoteState
+        val content: List<ContentItemEntity> = listOf(ContentItemEntity.Text(content = "")),
+    ) : CreateNoteState {
+
+        val isSaveEnabled: Boolean
+            get() {
+                return when {
+                    title.isBlank() -> false
+                    content.isEmpty() -> false
+                    else ->  {
+                        content.any {
+                            it !is ContentItemEntity.Text || it.content.isNotBlank()
+                        }
+                    }
+                }
+            }
+    }
 
     data object Finished : CreateNoteState
 }
