@@ -5,13 +5,18 @@ package com.dscreate_app.notepad.presentation.screens.creation
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -26,14 +31,18 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import coil3.compose.AsyncImage
 import com.dscreate_app.notepad.R
 import com.dscreate_app.notepad.domain.entity.ContentItemEntity
 import com.dscreate_app.notepad.presentation.ui.theme.CustomIcons
@@ -137,36 +146,21 @@ fun CreateNoteScreen(
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    LazyColumn(
-                        modifier = modifier.weight(1f)
-                    ) {
-                        currentState.content.forEachIndexed { index, contentItem ->
-                            item(key = index) {
-                                when (contentItem) {
-                                    is ContentItemEntity.Image -> {
-                                        TextContent(
-                                            text = contentItem.url,
-                                            onTextChanged = {}
-                                        )
-                                    }
-
-                                    is ContentItemEntity.Text -> {
-                                        TextContent(
-                                            text = contentItem.content,
-                                            onTextChanged = {
-                                                viewModel.processCommand(
-                                                    CreateNoteCommand.InputContent(
-                                                        content = it,
-                                                        index = index
-                                                    )
-                                                )
-                                            }
-                                        )
-                                    }
-                                }
-                            }
+                    Content(
+                        modifier = modifier
+                            .weight(1f)
+                            .padding(24.dp),
+                        content = currentState.content,
+                        onDeleteImageClick = {},
+                        onTextChanged = { index, text ->
+                            viewModel.processCommand(
+                                CreateNoteCommand.InputContent(
+                                    content = text,
+                                    index = index
+                                )
+                            )
                         }
-                    }
+                    )
                     Button(
                         modifier = modifier
                             .fillMaxWidth()
@@ -229,4 +223,102 @@ private fun TextContent(
             )
         }
     )
+}
+
+@Composable
+private fun ImageContent(
+    modifier: Modifier = Modifier,
+    imageUrl: String,
+    onDeleteImageClick: () -> Unit
+) {
+    Box(
+        modifier = modifier.fillMaxWidth()
+    ) {
+        AsyncImage(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(8.dp)),
+            model = imageUrl,
+            contentDescription = stringResource(R.string.image_from_gallery),
+            contentScale = ContentScale.FillWidth
+        )
+        Icon(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(8.dp)
+                .size(32.dp)
+                .clickable {
+                    onDeleteImageClick()
+                },
+            imageVector = Icons.Default.Close,
+            contentDescription = stringResource(R.string.remove_image),
+            tint = MaterialTheme.colorScheme.surfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun ImageGroup(
+    modifier: Modifier = Modifier,
+    imageUrls: List<String>,
+    onDeleteImageClick: (Int) -> Unit
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        imageUrls.forEachIndexed { index, url ->
+            ImageContent(
+                modifier = modifier.weight(1f),
+                imageUrl = url,
+                onDeleteImageClick = {
+                    onDeleteImageClick(index)
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun Content(
+    modifier: Modifier = Modifier,
+    content: List<ContentItemEntity>,
+    onDeleteImageClick: (Int) -> Unit,
+    onTextChanged: (Int, String) -> Unit
+) {
+    LazyColumn(
+        modifier = modifier
+    ) {
+        content.forEachIndexed { index, contentItem ->
+
+            item(key = index) {
+                when (contentItem) {
+                    is ContentItemEntity.Image -> {
+                        val isAlreadyDisplayed = index > 0 && content[index - 1] is ContentItemEntity.Image
+
+                        content
+                            .takeIf { !isAlreadyDisplayed }
+                            ?.drop(index)
+                            ?.takeWhile { it is ContentItemEntity.Image }
+                            ?.map { (it as ContentItemEntity.Image).url }
+                            ?.let { urls ->
+                                ImageGroup(
+                                    imageUrls = urls,
+                                    onDeleteImageClick = {}
+                                )
+                            }
+                    }
+
+                    is ContentItemEntity.Text -> {
+                        TextContent(
+                            text = contentItem.content,
+                            onTextChanged = { text ->
+                                onTextChanged(index, text)
+                            }
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
