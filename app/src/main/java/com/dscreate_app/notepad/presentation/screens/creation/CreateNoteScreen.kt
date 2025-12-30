@@ -45,6 +45,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.dscreate_app.notepad.R
 import com.dscreate_app.notepad.domain.entity.ContentItemEntity
+import com.dscreate_app.notepad.presentation.ui.theme.Content
 import com.dscreate_app.notepad.presentation.ui.theme.CustomIcons
 import com.dscreate_app.notepad.presentation.utils.DateFormatter
 
@@ -148,10 +149,11 @@ fun CreateNoteScreen(
                     )
                     Content(
                         modifier = modifier
-                            .weight(1f)
-                            .padding(24.dp),
+                            .weight(1f),
                         content = currentState.content,
-                        onDeleteImageClick = {},
+                        onDeleteImageClick = {
+                            viewModel.processCommand(CreateNoteCommand.DeleteImage(it))
+                        },
                         onTextChanged = { index, text ->
                             viewModel.processCommand(
                                 CreateNoteCommand.InputContent(
@@ -188,136 +190,6 @@ fun CreateNoteScreen(
         CreateNoteState.Finished -> {
             LaunchedEffect(key1 = Unit) {
                 onFinished()
-            }
-        }
-    }
-}
-
-@Composable
-private fun TextContent(
-    modifier: Modifier = Modifier,
-    text: String,
-    onTextChanged: (String) -> Unit,
-) {
-    TextField(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp),
-        value = text,
-        onValueChange = onTextChanged,
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = Color.Transparent,
-            unfocusedContainerColor = Color.Transparent,
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent
-        ),
-        textStyle = TextStyle(
-            fontSize = 16.sp,
-            color = MaterialTheme.colorScheme.onSurface
-        ),
-        placeholder = {
-            Text(
-                text = stringResource(R.string.note_something_down),
-                fontSize = 16.sp,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
-            )
-        }
-    )
-}
-
-@Composable
-private fun ImageContent(
-    modifier: Modifier = Modifier,
-    imageUrl: String,
-    onDeleteImageClick: () -> Unit
-) {
-    Box(
-        modifier = modifier.fillMaxWidth()
-    ) {
-        AsyncImage(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp)),
-            model = imageUrl,
-            contentDescription = stringResource(R.string.image_from_gallery),
-            contentScale = ContentScale.FillWidth
-        )
-        Icon(
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(8.dp)
-                .size(32.dp)
-                .clickable {
-                    onDeleteImageClick()
-                },
-            imageVector = Icons.Default.Close,
-            contentDescription = stringResource(R.string.remove_image),
-            tint = MaterialTheme.colorScheme.surfaceVariant
-        )
-    }
-}
-
-@Composable
-private fun ImageGroup(
-    modifier: Modifier = Modifier,
-    imageUrls: List<String>,
-    onDeleteImageClick: (Int) -> Unit
-) {
-    Row(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        imageUrls.forEachIndexed { index, url ->
-            ImageContent(
-                modifier = modifier.weight(1f),
-                imageUrl = url,
-                onDeleteImageClick = {
-                    onDeleteImageClick(index)
-                }
-            )
-        }
-    }
-}
-
-@Composable
-private fun Content(
-    modifier: Modifier = Modifier,
-    content: List<ContentItemEntity>,
-    onDeleteImageClick: (Int) -> Unit,
-    onTextChanged: (Int, String) -> Unit
-) {
-    LazyColumn(
-        modifier = modifier
-    ) {
-        content.forEachIndexed { index, contentItem ->
-
-            item(key = index) {
-                when (contentItem) {
-                    is ContentItemEntity.Image -> {
-                        val isAlreadyDisplayed = index > 0 && content[index - 1] is ContentItemEntity.Image
-
-                        content
-                            .takeIf { !isAlreadyDisplayed }
-                            ?.drop(index)
-                            ?.takeWhile { it is ContentItemEntity.Image }
-                            ?.map { (it as ContentItemEntity.Image).url }
-                            ?.let { urls ->
-                                ImageGroup(
-                                    imageUrls = urls,
-                                    onDeleteImageClick = {}
-                                )
-                            }
-                    }
-
-                    is ContentItemEntity.Text -> {
-                        TextContent(
-                            text = contentItem.content,
-                            onTextChanged = { text ->
-                                onTextChanged(index, text)
-                            }
-                        )
-                    }
-                }
             }
         }
     }

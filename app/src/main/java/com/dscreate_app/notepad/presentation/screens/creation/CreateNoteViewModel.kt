@@ -94,6 +94,18 @@ class CreateNoteViewModel @Inject constructor(
                 }
             }
 
+            is CreateNoteCommand.DeleteImage -> {
+                _state.update { previousState ->
+                    if (previousState is CreateNoteState.Creation) {
+                        val newItems = previousState.content.toMutableList()
+                        newItems.removeAt(command.index)
+                        previousState.copy(content = newItems)
+                    } else {
+                        previousState
+                    }
+                }
+            }
+
             CreateNoteCommand.Back -> {
                 _state.update { CreateNoteState.Finished }
             }
@@ -108,6 +120,8 @@ sealed interface CreateNoteCommand {
     data class InputContent(val content: String, val index: Int) : CreateNoteCommand
 
     data class AddImage(val uri: Uri) : CreateNoteCommand
+
+    data class DeleteImage(val index: Int) : CreateNoteCommand
 
     data object Save : CreateNoteCommand
 

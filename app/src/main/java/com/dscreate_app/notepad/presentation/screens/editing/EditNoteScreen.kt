@@ -2,6 +2,8 @@
 
 package com.dscreate_app.notepad.presentation.screens.editing
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,7 +42,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.dscreate_app.notepad.R
-import com.dscreate_app.notepad.domain.entity.ContentItemEntity
+import com.dscreate_app.notepad.presentation.ui.theme.Content
+import com.dscreate_app.notepad.presentation.ui.theme.CustomIcons
 import com.dscreate_app.notepad.presentation.utils.DateFormatter
 
 @Composable
@@ -54,8 +57,15 @@ fun EditNoteScreen(
     ),
     onFinished: () -> Unit,
 ) {
-    val state = viewModel.state.collectAsState()
+    val imagePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        uri?.let {
+            viewModel.processCommand(EditNoteCommand.AddImage(it))
+        }
+    }
 
+    val state = viewModel.state.collectAsState()
 
     when (val currentState = state.value) {
         is EditNoteState.Editing -> {
@@ -80,6 +90,16 @@ fun EditNoteScreen(
                             Icon(
                                 modifier = modifier
                                     .padding(end = 16.dp)
+                                    .clickable {
+                                        imagePicker.launch("image/*")
+                                    },
+                                imageVector = CustomIcons.AddPhoto,
+                                contentDescription = stringResource(R.string.add_photo),
+                                tint = MaterialTheme.colorScheme.onSurface
+                            )
+                            Icon(
+                                modifier = modifier
+                                    .padding(end = 24.dp)
                                     .clickable {
                                         viewModel.processCommand(EditNoteCommand.Delete)
                                     },
@@ -141,17 +161,21 @@ fun EditNoteScreen(
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                   currentState.note.content
-                       .filterIsInstance<ContentItemEntity.Text>()
-                       .forEach { contentItem ->
-                     TextContent(
-                         modifier = modifier.weight(1f),
-                         text = contentItem.content,
-                         onTextChange = {
-                             viewModel.processCommand(EditNoteCommand.InputContent(it))
-                         }
-                     )
-                   }
+                    Content(
+                        modifier = Modifier.weight(1f),
+                        content = currentState.note.content,
+                        onDeleteImageClick = {
+                            viewModel.processCommand(EditNoteCommand.DeleteImage(it))
+                        },
+                        onTextChanged = { index, text ->
+                            viewModel.processCommand(
+                                EditNoteCommand.InputContent(
+                                    content = text,
+                                    index = index
+                                )
+                            )
+                        }
+                    )
                     Button(
                         modifier = modifier
                             .fillMaxWidth()
@@ -201,36 +225,4 @@ fun EditNoteScreen(
             }
         }
     }
-}
-
-@Composable
-private fun TextContent(
-    modifier: Modifier = Modifier,
-    text: String,
-    onTextChange: (String) -> Unit
-) {
-    TextField(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp),
-        value = text,
-        onValueChange = onTextChange,
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = Color.Transparent,
-            unfocusedContainerColor = Color.Transparent,
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent
-        ),
-        textStyle = TextStyle(
-            fontSize = 16.sp,
-            color = MaterialTheme.colorScheme.onSurface
-        ),
-        placeholder = {
-            Text(
-                text = stringResource(R.string.note_something_down),
-                fontSize = 16.sp,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
-            )
-        }
-    )
 }
