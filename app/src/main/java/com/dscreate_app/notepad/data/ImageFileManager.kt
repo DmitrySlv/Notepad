@@ -10,7 +10,7 @@ import java.util.UUID
 import javax.inject.Inject
 
 class ImageFileManager @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context
 ) {
 
     private val imagesDir: File = context.filesDir

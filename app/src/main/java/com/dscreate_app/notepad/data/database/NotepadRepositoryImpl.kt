@@ -1,5 +1,6 @@
 package com.dscreate_app.notepad.data.database
 
+import com.dscreate_app.notepad.data.ImageFileManager
 import com.dscreate_app.notepad.data.mapper.toEntity
 import com.dscreate_app.notepad.data.mapper.toEntityList
 import com.dscreate_app.notepad.data.mapper.toNoteDbModel
@@ -12,6 +13,7 @@ import javax.inject.Inject
 
 class NotepadRepositoryImpl @Inject constructor(
     private val notepadDao: NotepadDao,
+    private val imageFileManager: ImageFileManager,
 ) : INotepadRepository {
 
     override suspend fun addNote(
@@ -23,7 +25,7 @@ class NotepadRepositoryImpl @Inject constructor(
         val noteEntity = NoteEntity(
             id = 0,
             title = title,
-            content = content,
+            content = content.processForStorage(),
             isPinned = isPinned,
             updatedAt = updatedAt
         )
@@ -32,11 +34,31 @@ class NotepadRepositoryImpl @Inject constructor(
     }
 
     override suspend fun deleteNote(noteId: Int) {
+        val note = notepadDao.getNote(noteId).toEntity()
         notepadDao.deleteNote(noteId)
+
+        note.content.filterIsInstance<ContentItemEntity.Image>()
+            .map { it.url }
+            .forEach {
+                imageFileManager.deleteImage(it)
+        }
     }
 
     override suspend fun editNote(noteEntity: NoteEntity) {
-        notepadDao.addNote(noteEntity.toNoteDbModel())
+        val oldNote = notepadDao.getNote(noteEntity.id).toEntity()
+
+        val oldUrls = oldNote.content.filterIsInstance<ContentItemEntity.Image>().map { it.url }
+        val newUrls = noteEntity.content.filterIsInstance<ContentItemEntity.Image>().map { it.url }
+        val removedUrls = oldUrls - newUrls
+
+        removedUrls.forEach {
+            imageFileManager.deleteImage(it)
+        }
+
+        val processedContent = noteEntity.content.processForStorage()
+        val processedNote = noteEntity.copy(content = processedContent)
+
+        notepadDao.addNote(processedNote.toNoteDbModel())
     }
 
     override suspend fun switchPinnedStatus(noteId: Int) {
@@ -53,5 +75,22 @@ class NotepadRepositoryImpl @Inject constructor(
 
     override fun searchNotes(query: String): Flow<List<NoteEntity>> {
         return notepadDao.searchNotes(query).map { it.toEntityList() }
+    }
+
+    private suspend fun List<ContentItemEntity>.processForStorage(): List<ContentItemEntity> {
+        return map { contentItem ->
+            when (contentItem) {
+                is ContentItemEntity.Image -> {
+                    if (imageFileManager.isInternal(contentItem.url)) {
+                        contentItem
+                    } else {
+                        val internalPath = imageFileManager.copyImageToInternalStorage(contentItem.url)
+                        ContentItemEntity.Image(internalPath)
+                    }
+                }
+
+                is ContentItemEntity.Text -> contentItem
+            }
+        }
     }
 }
