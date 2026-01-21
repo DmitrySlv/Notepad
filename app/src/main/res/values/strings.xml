@@ -6,7 +6,7 @@
     <string name="pinned">Pinned</string>
     <string name="others">Others</string>
     <string name="just_now">Just Now</string>
-    <string name="h_ago">%1$d h ago</string>
+    <string name="h_ago">%1$s h ago</string>
     <string name="button_add_note">Button add note</string>
     <string name="empty">Empty</string>
     <string name="create_note">Create note</string>

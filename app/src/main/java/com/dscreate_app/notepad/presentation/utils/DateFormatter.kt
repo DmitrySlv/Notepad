@@ -1,6 +1,7 @@
 package com.dscreate_app.notepad.presentation.utils
 
-import android.content.Context
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import com.dscreate_app.notepad.R
 import java.text.DateFormat
 import java.text.SimpleDateFormat
@@ -16,15 +17,16 @@ object DateFormatter {
         return formatter.format(System.currentTimeMillis())
     }
 
-    fun formatDateToString(context: Context, timestamp: Long): String {
+    @Composable
+    fun formatDateToString(timestamp: Long): String {
         val currentTime = System.currentTimeMillis()
         val diff = currentTime - timestamp
 
         return when {
-            diff < millisInHour -> context.getString(R.string.just_now)
+            diff < millisInHour -> stringResource(R.string.just_now)
             diff < millisInDay -> {
                 val hoursAgo = TimeUnit.MILLISECONDS.toHours(diff)
-                context.getString(R.string.h_ago, hoursAgo)
+                stringResource(R.string.h_ago, hoursAgo)
             }
 
             else -> {

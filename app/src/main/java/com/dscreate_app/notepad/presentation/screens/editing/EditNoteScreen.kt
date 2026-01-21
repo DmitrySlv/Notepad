@@ -155,7 +155,6 @@ fun EditNoteScreen(
                     Text(
                         modifier = modifier.padding(horizontal = 24.dp),
                         text = DateFormatter.formatDateToString(
-                            context = LocalContext.current,
                             timestamp = currentState.note.updatedAt
                         ),
                         fontSize = 12.sp,
