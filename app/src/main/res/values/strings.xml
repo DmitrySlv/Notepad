@@ -20,4 +20,5 @@
     <string name="add_photo">Add photo from gallery</string>
     <string name="image_from_gallery">Image from gallery</string>
     <string name="remove_image">Remove image</string>
+    <string name="first_image_from_note">First image from note</string>
 </resources>

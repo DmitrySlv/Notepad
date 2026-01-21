@@ -1,16 +1,17 @@
 package com.dscreate_app.notepad.presentation.screens.notes
 
-import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -34,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -42,7 +44,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
+import coil3.compose.AsyncImage
 import com.dscreate_app.notepad.R
 import com.dscreate_app.notepad.domain.entity.ContentItemEntity
 import com.dscreate_app.notepad.domain.entity.NoteEntity
@@ -189,17 +191,38 @@ fun NotesScreen(
                         note.id
                     }
                 ) { index, note ->
-                    NoteCard(
-                        modifier = modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 24.dp),
-                        note = note,
-                        onNoteClick = onNoteClick,
-                        onLongClick = {
-                            viewModel.processCommand(NotesCommand.SwitchPinnedStatus(it.id))
-                        },
-                        backgroundColor = OtherNotesColors[index % OtherNotesColors.size]
-                    )
+                    val imageUrl = note.content
+                        .filterIsInstance<ContentItemEntity.Image>()
+                        .map { it.url }
+                        .firstOrNull()
+
+                    if (imageUrl == null) {
+                        NoteCard(
+                            modifier = modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 24.dp),
+                            note = note,
+                            onNoteClick = onNoteClick,
+                            onLongClick = {
+                                viewModel.processCommand(NotesCommand.SwitchPinnedStatus(it.id))
+                            },
+                            backgroundColor = OtherNotesColors[index % OtherNotesColors.size]
+                        )
+
+                    } else {
+                        NoteCardWithImage(
+                            modifier = modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 24.dp),
+                            note = note,
+                            onNoteClick = onNoteClick,
+                            onLongClick = {
+                                viewModel.processCommand(NotesCommand.SwitchPinnedStatus(it.id))
+                            },
+                            imageUrl = imageUrl,
+                            backgroundColor = OtherNotesColors[index % OtherNotesColors.size]
+                        )
+                    }
                     Spacer(modifier = modifier.height(8.dp))
                 }
             }
@@ -242,12 +265,14 @@ private fun NoteCard(
             fontSize = 12.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Spacer(modifier = modifier.height(24.dp))
 
         note.content
             .filterIsInstance<ContentItemEntity.Text>()
+            .filter { it.content.isNotBlank() }
             .joinToString("\n") { it.content }
-            .let {
+            .takeIf { it.isNotBlank() }
+            ?.let {
+                Spacer(modifier = modifier.height(24.dp))
                 Text(
                     text = it,
                     fontSize = 16.sp,
@@ -326,4 +351,76 @@ private fun SubTitle(
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
+}
+
+@Composable
+private fun NoteCardWithImage(
+    modifier: Modifier = Modifier,
+    note: NoteEntity,
+    backgroundColor: Color,
+    imageUrl: String,
+    onNoteClick: (NoteEntity) -> Unit,
+    onLongClick: (NoteEntity) -> Unit,
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(backgroundColor)
+            .combinedClickable(
+                onClick = {
+                    onNoteClick(note)
+                },
+                onLongClick = {
+                    onLongClick(note)
+                }
+            )
+    ) {
+        Box {
+            AsyncImage(
+                modifier = Modifier
+                    .heightIn(max= 120.dp)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp)),
+                model = imageUrl,
+                contentDescription = stringResource(R.string.first_image_from_note),
+                contentScale = ContentScale.FillWidth
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+                    .align(Alignment.BottomStart)
+            ) {
+                Text(
+                    text = note.title,
+                    fontSize = 14.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
+                Text(
+                    text = DateFormatter.formatDateToString(LocalContext.current, note.updatedAt),
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
+            }
+        }
+
+        note.content
+            .filterIsInstance<ContentItemEntity.Text>()
+            .filter { it.content.isNotBlank() }
+            .joinToString("\n") { it.content }
+            .takeIf { it.isNotBlank() }
+            ?.let {
+                Text(
+                    modifier = Modifier.padding(16.dp),
+                    text = it,
+                    fontSize = 16.sp,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+    }
 }
