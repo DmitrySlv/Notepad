@@ -4,11 +4,12 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import com.dscreate_app.notepad.data.database.models.ContentItemDbModel
 import com.dscreate_app.notepad.data.database.models.NoteDbModel
 
 @Database(
-    entities = [NoteDbModel::class],
-    version = 2,
+    entities = [NoteDbModel::class, ContentItemDbModel::class],
+    version = 3,
     exportSchema = false
 )
 abstract class NotepadDatabase : RoomDatabase() {
