@@ -31,9 +31,7 @@ class NotepadRepositoryImpl @Inject constructor(
             updatedAt = updatedAt,
             isPinned = isPinned
         )
-        val noteId =  notepadDao.addNote(noteDbModel).toInt()
-        val contentItems = processedContent.toContentItemDbModels(noteId)
-        notepadDao.addNoteContent(contentItems)
+        notepadDao.addNoteWithContent(noteDbModel, processedContent)
     }
 
     override suspend fun deleteNote(noteId: Int) {
@@ -61,9 +59,10 @@ class NotepadRepositoryImpl @Inject constructor(
         val processedContent = noteEntity.content.processForStorage()
         val processedNote = noteEntity.copy(content = processedContent)
 
-        notepadDao.addNote(processedNote.toNoteDbModel())
-        notepadDao.deleteNoteContent(noteEntity.id)
-        notepadDao.addNoteContent(processedContent.toContentItemDbModels(noteEntity.id))
+        notepadDao.editNoteWithContent(
+            noteDbModel = processedNote.toNoteDbModel(),
+            content = processedContent.toContentItemDbModels(noteEntity.id)
+        )
     }
 
     override suspend fun switchPinnedStatus(noteId: Int) {
