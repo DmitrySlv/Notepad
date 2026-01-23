@@ -25,7 +25,7 @@ interface NotepadDao {
         OR content LIKE '%' || :query || '%'
         ORDER BY updatedAt DESC
         """)
-    fun searchNotes(query: String): Flow<List<NoteDbModel>>
+    fun searchNotes(query: String): Flow<List<NoteWithContentDbModel>>
 
     @Query("DELETE FROM notes WHERE id == :noteId")
     suspend fun deleteNote(noteId: Int)
@@ -34,7 +34,7 @@ interface NotepadDao {
     suspend fun switchPinnedStatus(noteId: Int)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun addNote(note: NoteDbModel)
+    suspend fun addNote(note: NoteDbModel): Long
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun addNoteContent(content: List<ContentItemDbModel>)

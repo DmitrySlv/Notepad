@@ -1,6 +1,8 @@
 package com.dscreate_app.notepad.data.database
 
 import com.dscreate_app.notepad.data.ImageFileManager
+import com.dscreate_app.notepad.data.database.models.NoteDbModel
+import com.dscreate_app.notepad.data.mapper.toContentItemDbModels
 import com.dscreate_app.notepad.data.mapper.toEntity
 import com.dscreate_app.notepad.data.mapper.toEntityList
 import com.dscreate_app.notepad.data.mapper.toNoteDbModel
@@ -22,15 +24,16 @@ class NotepadRepositoryImpl @Inject constructor(
         isPinned: Boolean,
         updatedAt: Long,
     ) {
-        val noteEntity = NoteEntity(
+        val processedContent = content.processForStorage()
+        val noteDbModel = NoteDbModel(
             id = 0,
             title = title,
-            content = content.processForStorage(),
-            isPinned = isPinned,
-            updatedAt = updatedAt
+            updatedAt = updatedAt,
+            isPinned = isPinned
         )
-        val noteDbModel = noteEntity.toNoteDbModel()
-        notepadDao.addNote(noteDbModel)
+        val noteId =  notepadDao.addNote(noteDbModel).toInt()
+        val contentItems = processedContent.toContentItemDbModels(noteId)
+        notepadDao.addNoteContent(contentItems)
     }
 
     override suspend fun deleteNote(noteId: Int) {
@@ -59,6 +62,8 @@ class NotepadRepositoryImpl @Inject constructor(
         val processedNote = noteEntity.copy(content = processedContent)
 
         notepadDao.addNote(processedNote.toNoteDbModel())
+        notepadDao.deleteNoteContent(noteEntity.id)
+        notepadDao.addNoteContent(processedContent.toContentItemDbModels(noteEntity.id))
     }
 
     override suspend fun switchPinnedStatus(noteId: Int) {
